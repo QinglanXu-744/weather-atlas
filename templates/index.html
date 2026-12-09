@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore current weather, compare daily temperatures and keep your own weather notebook.">
+  <title>Weather Atlas · Qinglan Xu</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='50' font-size='48'%3E☀%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="/" aria-label="Weather Atlas home"><span class="brand-icon" aria-hidden="true">◒</span> WEATHER ATLAS<span class="brand-dot">.</span></a>
+    <div class="byline">Built by <strong>Qinglan Xu</strong><span class="tag">PMA · Backend Assessment #2</span></div>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow">YOUR WEATHER, IN PERSPECTIVE</p>
+      <h1>A little clarity.<br>A better day ahead.</h1>
+      <p class="lead">Check the sky today. Explore another time.<br>Keep the weather that matters to you.</p>
+      <span class="intro-art" aria-hidden="true">☀</span>
+    </section>
+
+    <section class="search-panel card" aria-labelledby="search-heading">
+      <div><h2 id="search-heading">Where are we heading?</h2><p class="muted">Search a city or postal code, then choose the right place.</p></div>
+      <form id="search-form" class="search-form">
+        <label for="search-input" class="sr-only">City or postal code</label>
+        <input id="search-input" type="search" minlength="2" maxlength="100" placeholder="Try New York, London or Changsha" required autocomplete="off">
+        <button id="search-button" type="submit">Find a place <span aria-hidden="true">↗</span></button>
+      </form>
+      <div id="search-status" class="inline-status" role="status" aria-live="polite"></div>
+      <div id="search-results" class="search-results"></div>
+    </section>
+
+    <div class="workspace">
+      <section class="weather-column" aria-labelledby="weather-heading">
+        <div class="section-heading"><div><p class="eyebrow">01 / LOOK OUTSIDE</p><h2 id="weather-heading">The here & now</h2></div>
+          <fieldset class="unit-switch"><legend class="sr-only">Temperature unit</legend><label><input type="radio" name="unit" value="c" checked>°C</label><label><input type="radio" name="unit" value="f">°F</label></fieldset>
+        </div>
+        <div class="current-card card" id="current-panel" aria-live="polite">
+          <div id="weather-empty" class="empty-state"><span class="empty-icon" aria-hidden="true">☁</span><h3>Start somewhere.</h3><p>Find a place above to see its current weather and five-day outlook.</p></div>
+          <div id="weather-content" hidden>
+            <div class="location-line"><h3 id="current-location"></h3><span class="pill">CURRENT</span></div>
+            <p id="current-time" class="muted"></p>
+            <div class="temperature-line"><span id="temperature"></span><span id="weather-icon" aria-hidden="true"></span></div>
+            <p id="condition" class="condition"></p>
+            <div class="metric-grid"><div><span>Feels like</span><strong id="feels-like"></strong></div><div><span>Humidity</span><strong id="humidity"></strong></div><div><span>Wind</span><strong id="wind"></strong></div></div>
+            <div class="air-quality"><span><span class="status-dot" aria-hidden="true"></span> Air quality · US AQI</span><strong id="aqi">Loading…</strong><small id="aqi-note"></small></div>
+          </div>
+        </div>
+        <div id="forecast-section" class="card forecast-card" hidden>
+          <div class="section-heading"><h3>Five days at a glance</h3><span class="muted small">Daily low → high</span></div>
+          <div id="forecast" class="forecast-grid"></div>
+        </div>
+        <p class="data-note">Live model estimates, not station observations. Air quality: CAMS via Open-Meteo. Times follow the selected location.</p>
+      </section>
+
+      <section class="notebook-column" aria-labelledby="notebook-heading">
+        <div class="section-heading"><div><p class="eyebrow">02 / KEEP A RECORD</p><h2 id="notebook-heading">Your weather notebook</h2></div><span class="notebook-icon" aria-hidden="true">▤</span></div>
+        <div class="card notebook-card">
+          <h3 id="editor-heading">Save a weather query</h3>
+          <p id="selected-place" class="muted">Choose a place above to get started.</p>
+          <form id="query-form">
+            <div class="date-fields"><label>Start date<input id="start-date" type="date" required min="1940-01-01"></label><label>End date<input id="end-date" type="date" required min="1940-01-01"></label></div>
+            <p class="field-hint">Up to 31 days per query. Historical dates from 1940; forecasts through 15 days after today.</p>
+            <label class="note-label" for="note">A note for later <span class="muted">(optional)</span></label>
+            <textarea id="note" rows="2" maxlength="500" placeholder="Weekend trip, a favorite city, a day to remember…"></textarea>
+            <div class="form-actions"><button id="save-button" type="submit" disabled>Fetch & save query <span aria-hidden="true">+</span></button><button id="cancel-edit" type="button" class="secondary" hidden>Cancel edit</button></div>
+          </form>
+        </div>
+        <div class="section-heading history-heading"><h3>Saved queries <span id="record-count" class="count">0</span></h3><button id="refresh-records" class="text-button" type="button">Refresh ↻</button></div>
+        <p id="history-status" class="muted small" role="status"></p>
+        <div id="saved-records" class="saved-records"></div>
+        <button id="load-more" class="secondary" type="button" hidden>Load more</button>
+      </section>
+    </div>
+
+    <section id="record-detail" class="card detail-card" hidden aria-labelledby="detail-title">
+      <div class="section-heading"><div><p class="eyebrow">SAVED SNAPSHOT</p><h2 id="detail-title"></h2><p id="detail-subtitle" class="muted"></p></div><div class="export-buttons"><a id="export-csv" class="button secondary" download>Export CSV ↓</a><a id="export-json" class="button secondary" download>Export JSON ↓</a></div></div>
+      <p id="detail-note" class="detail-note"></p>
+      <div class="table-scroll"><table><caption class="sr-only">Saved daily weather data</caption><thead><tr><th>Date</th><th>Conditions</th><th>Low</th><th>High</th><th>Precipitation</th><th>Data source</th></tr></thead><tbody id="detail-days"></tbody></table></div>
+      <p class="field-hint">Saved values stay as fetched until you change the location or dates. Notes can be updated without fetching weather again.</p>
+    </section>
+
+    <footer>
+      <div><h3>About PM Accelerator</h3><p>Product Manager Accelerator supports product management professionals at every career stage, helping students and leaders develop product management and leadership skills.</p><a href="https://www.linkedin.com/school/pmaccelerator/" target="_blank" rel="noopener noreferrer">Learn about Product Manager Accelerator ↗</a></div>
+      <div class="footer-meta"><p>Designed & built for the<br>PMA engineering assessment.</p><p>Weather & geocoding: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> / <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a><br>Air quality: <a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener noreferrer">Copernicus CAMS</a></p><p>© 2026 Qinglan Xu</p></div>
+    </footer>
+  </main>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
